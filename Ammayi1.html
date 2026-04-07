@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Little Something For You</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            margin: 0;
+            position: relative;
+        }
+
+        /* Container for the letter and envelope */
+        #stage {
+            perspective: 1000px;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Envelope Styling */
+        #envelope-container {
+            cursor: pointer;
+            transition: transform 0.5s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #envelope-container:hover {
+            transform: scale(1.05) rotate(-2deg);
+        }
+
+        .envelope-flap {
+            font-size: 8rem;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1));
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Page Transitions */
+        .page {
+            display: none;
+            flex-direction: column;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Ambient Floating Elements */
+        .floating-element {
+            position: absolute;
+            pointer-events: none;
+            z-index: 1;
+            filter: drop-shadow(0 0 5px rgba(255,255,255,0.5));
+            animation: float-around 8s ease-in-out infinite;
+        }
+
+        @keyframes float-around {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(15px, -25px) rotate(10deg); }
+            66% { transform: translate(-10px, 15px) rotate(-5deg); }
+        }
+
+        .handwritten {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .btn-next {
+            transition: all 0.3s ease;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            box-shadow: 0 4px 15px rgba(37, 117, 252, 0.3);
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 117, 252, 0.4);
+        }
+
+        .pulse {
+            animation: pulse-pink 2s infinite;
+        }
+
+        @keyframes pulse-pink {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(232, 121, 249, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(232, 121, 249, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(232, 121, 249, 0); }
+        }
+        
+        .dot.active {
+            background-color: #6a11cb;
+            width: 1.5rem;
+        }
+
+        .replay-btn {
+            border: 1px solid #6a11cb;
+            color: #6a11cb;
+            transition: all 0.5s ease;
+        }
+
+        .replay-btn:hover {
+            background: rgba(106, 17, 203, 0.1);
+            transform: scale(1.05);
+        }
+
+        /* Drizzle elements class */
+        .drizzle-emoji {
+            position: fixed;
+            pointer-events: none;
+            z-index: 50;
+            will-change: transform, opacity;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.05));
+        }
+
+        /* Breathe animation for hint text */
+        @keyframes breathe {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.05); }
+        }
+        .animate-breathe {
+            animation: breathe 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="decor-container" class="fixed inset-0 pointer-events-none"></div>
+
+    <div id="stage">
+        <!-- PAGE 0: THE ENVELOPE -->
+        <div id="envelope-screen" class="flex flex-col items-center justify-center text-center space-y-6">
+            <div id="envelope-container" onclick="openLetter()">
+                <div class="envelope-flap">✉️</div>
+                <h1 class="text-3xl font-bold text-gray-800 mt-4">You have a letter.</h1>
+                <p class="text-gray-600">Tap the envelope to open it</p>
+            </div>
+        </div>
+
+        <!-- THE LETTER (Hidden until opened) -->
+        <div id="letter-card" class="glass-card w-full max-w-lg p-10 relative z-10 min-h-[550px] hidden flex-col justify-between">
+            
+            <!-- PAGE 1: Intro -->
+            <div id="page1" class="page active flex-col items-center text-center space-y-6">
+                <div class="text-6xl">☁️</div>
+                <h1 class="text-4xl font-bold text-gray-800">Siriammaa.</h1>
+                <p class="text-gray-700 leading-relaxed text-lg">
+                    Um...I kinda understand, that there's a lot of pressure around and there and many things in Ammayi's head. And Abbayi is sorry for not being there
+                    the other day, i told i will be there and i was but i wasnt able to...and Ammayi isnt talking since then..
+                </p>
+                <p class="italic text-indigo-500 font-medium">Click the arrow when you're ready to move forward...</p>
+            </div>
+
+            <!-- PAGE 2: The Truth -->
+            <div id="page2" class="page flex-col items-center text-center space-y-6">
+                <div class="text-6xl animate-pulse">✨</div>
+                <h2 class="text-3xl font-bold text-gray-800">A Small Reminder</h2>
+                <div class="text-gray-700 space-y-5">
+                    <p class="text-lg">You are doubting yourself because you care so much. But remember: You've already conquered the boards. You've already shown how capable you are.</p>
+                    <p class="handwritten text-4xl text-indigo-600">You're the best of the best Ammayii!!!.</p>
+                    <p class="text-md">You'll do it ammayi and trust me, you'll acheive your dream for sure and Ammayi, you are already "The Best".</p>
+                </div>
+            </div>
+
+            <!-- PAGE 3: The Promise -->
+            <div id="page3" class="page flex-col items-center text-center space-y-6">
+                <div class="text-6xl">🫂</div>
+                <h2 class="text-3xl font-bold text-gray-800">Matladu Siriamma...</h2>
+                <div class="text-gray-700 space-y-5 text-lg">
+                    <p>Siri...assal em ayindo cheppave...deyy...rendu rojulu ayinde...em ayindo telidu...enduku matladuthaevu siriamma..</p>
+                    <p>Ammayi's silence is meant to understood...and i am...kani matladu daa...em ayindo cheppu...buddy...Saturday you werent fine...
+                        since then...em ayindo telidu...cheppu siriamma...matladu daa..and i believe...ammayi cried...coz ik how u were...
+                    </p>
+                    <p class="font-bold text-indigo-500">I'm here, ammayi, abbayi is always here for u, for his ammayi, tell me what's on mind ammayi, 
+                        we'll get things together, as we did, everytime...I'm always here 
+                    </p>
+                </div>
+            </div>
+
+            <!-- PAGE 4: Interactive Hug -->
+            <div id="page4" class="page flex-col items-center text-center space-y-8">
+                <h2 class="text-4xl font-bold text-gray-800 handwritten">Digital Hug?</h2>
+                <div id="hug-zone" class="relative flex flex-col items-center">
+                    <button id="hug-btn" onclick="giveHug()" class="pulse bg-red-50 text-red-500 p-12 rounded-full text-5xl hover:bg-red-100 transition-colors focus:outline-none">
+                        ❤️
+                    </button>
+                    <!-- Hint Text -->
+                    <p id="tap-hint" class="text-gray-400 text-xs mt-4 uppercase tracking-widest animate-breathe">Tap to feel better</p>
+                </div>
+                <p id="hug-msg" class="text-indigo-600 font-medium opacity-0 transition-opacity duration-1000 text-xl">Abbayi believes there's smtg on Ammayi's mind...em ayindo cheppu 
+                    siri babyy...matladu udaa...im really sorry for not being, rathri im being, but im not...and im sorry...im here and Nands, 
+                    dont doubt urself ammayi, You can do it, u always did and u will also, dont get scared and just do it!!you can ammayii
+                </p>
+                
+                <!-- REPLAY OPTION -->
+                <button id="replay-btn" onclick="resetLetter()" class="replay-btn mt-4 px-6 py-2 rounded-full text-sm font-medium opacity-0 transition-opacity duration-1000 pointer-events-none">
+                    Read Again ↺
+                </button>
+
+                <p class="text-xs text-gray-500 mt-2 px-6">Em ayindi siri...matladave...i cant bear this silenece ammayi..matladave..🥺🥺</p>
+            </div>
+
+            <!-- Navigation Footer -->
+            <div id="nav-footer" class="flex justify-between items-center mt-8 pt-6 border-t border-gray-200">
+                <button id="prevBtn" onclick="changePage(-1)" class="text-gray-500 font-medium hover:text-indigo-600 disabled:opacity-0 transition-colors">← Back</button>
+                <div class="flex space-x-2">
+                    <div class="dot w-2 h-2 rounded-full transition-all duration-300 bg-indigo-600 active"></div>
+                    <div class="dot w-2 h-2 rounded-full transition-all duration-300 bg-gray-300"></div>
+                    <div class="dot w-2 h-2 rounded-full transition-all duration-300 bg-gray-300"></div>
+                    <div class="dot w-2 h-2 rounded-full transition-all duration-300 bg-gray-300"></div>
+                </div>
+                <button id="nextBtn" onclick="changePage(1)" class="btn-next px-8 py-3 rounded-full text-white font-bold text-sm tracking-wide">CONTINUE →</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        const totalPages = 4;
+
+        function openLetter() {
+            const envelope = document.getElementById('envelope-screen');
+            const card = document.getElementById('letter-card');
+            
+            envelope.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            envelope.style.opacity = '0';
+            envelope.style.transform = 'scale(0.8)';
+            
+            setTimeout(() => {
+                envelope.style.display = 'none';
+                card.style.display = 'flex';
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(100px)';
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, 50);
+            }, 500);
+        }
+
+        function changePage(step) {
+            document.getElementById(`page${currentPage}`).classList.remove('active');
+            currentPage += step;
+            document.getElementById(`page${currentPage}`).classList.add('active');
+
+            document.getElementById('prevBtn').disabled = (currentPage === 1);
+            if (currentPage === totalPages) {
+                document.getElementById('nextBtn').style.visibility = 'hidden';
+            } else {
+                document.getElementById('nextBtn').style.visibility = 'visible';
+            }
+
+            const dots = document.querySelectorAll('.dot');
+            dots.forEach((dot, index) => {
+                if (index === currentPage - 1) {
+                    dot.classList.add('active', 'bg-indigo-600');
+                    dot.classList.remove('bg-gray-300');
+                } else {
+                    dot.classList.remove('active', 'bg-indigo-600');
+                    dot.classList.add('bg-gray-300');
+                }
+            });
+        }
+
+        function giveHug() {
+            const msg = document.getElementById('hug-msg');
+            const replayBtn = document.getElementById('replay-btn');
+            const hint = document.getElementById('tap-hint');
+            
+            msg.classList.remove('opacity-0');
+            hint.style.opacity = '0'; // Hide hint after tapping
+            
+            setTimeout(() => {
+                replayBtn.classList.remove('opacity-0');
+                replayBtn.style.pointerEvents = 'auto';
+            }, 3000);
+
+            // Calming Drizzle
+            const elements = ['❤️', '🌷', '🪻', '😊', '✨', '🌸', '❤️'];
+            for(let i=0; i<60; i++) {
+                setTimeout(() => {
+                    const emoji = elements[Math.floor(Math.random() * elements.length)];
+                    createCalmingDrizzle(emoji);
+                }, i * 150);
+            }
+        }
+
+        function createCalmingDrizzle(emoji) {
+            const el = document.createElement('div');
+            el.innerHTML = emoji;
+            el.className = 'drizzle-emoji';
+            
+            const startX = Math.random() * window.innerWidth;
+            const startY = -50; 
+            
+            el.style.left = startX + 'px';
+            el.style.top = startY + 'px';
+            el.style.fontSize = (Math.random() * 20 + 15) + 'px';
+            
+            document.body.appendChild(el);
+            
+            const endY = window.innerHeight + 100;
+            const swayX = (Math.random() - 0.5) * 100;
+            const duration = Math.random() * 4000 + 5000;
+
+            el.animate([
+                { 
+                    transform: `translate(0, 0) rotate(0deg)`, 
+                    opacity: 0 
+                },
+                { 
+                    opacity: 0.8,
+                    offset: 0.1
+                },
+                { 
+                    transform: `translate(${swayX}px, ${endY}px) rotate(${Math.random() * 360}deg)`, 
+                    opacity: 0 
+                }
+            ], {
+                duration: duration,
+                easing: 'linear',
+                fill: 'forwards'
+            });
+
+            setTimeout(() => el.remove(), duration + 100);
+        }
+
+        function resetLetter() {
+            const envelope = document.getElementById('envelope-screen');
+            const card = document.getElementById('letter-card');
+            
+            card.style.opacity = '0';
+            setTimeout(() => {
+                card.style.display = 'none';
+                envelope.style.display = 'flex';
+                envelope.style.opacity = '1';
+                envelope.style.transform = 'scale(1)';
+                
+                document.getElementById(`page${currentPage}`).classList.remove('active');
+                currentPage = 1;
+                document.getElementById('page1').classList.add('active');
+                document.getElementById('hug-msg').classList.add('opacity-0');
+                document.getElementById('replay-btn').classList.add('opacity-0');
+                document.getElementById('replay-btn').style.pointerEvents = 'none';
+                document.getElementById('tap-hint').style.opacity = '1'; // Show hint again on reset
+                document.getElementById('nextBtn').style.visibility = 'visible';
+                document.getElementById('prevBtn').disabled = true;
+                
+                const dots = document.querySelectorAll('.dot');
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('bg-indigo-600', i === 0);
+                    dot.classList.toggle('bg-gray-300', i !== 0);
+                });
+            }, 500);
+        }
+
+        function createFloatingEmoji(emoji) {
+            const el = document.createElement('div');
+            el.className = 'floating-element opacity-20 text-2xl';
+            el.innerHTML = emoji;
+            el.style.left = Math.random() * 100 + 'vw';
+            el.style.top = Math.random() * 100 + 'vh';
+            el.style.animationDelay = (Math.random() * 5) + 's';
+            document.getElementById('decor-container').appendChild(el);
+        }
+
+        function initDecor() {
+            const items = ['✨', '☁️', '⭐', '💜', '🌸', '❄️'];
+            for (let i = 0; i < 20; i++) {
+                createFloatingEmoji(items[Math.floor(Math.random() * items.length)]);
+            }
+        }
+
+        window.onload = initDecor;
+    </script>
+</body>
+</html>
